@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trilha da Fluência</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#f4f8fb;color:#0a2742;min-height:100vh}
+input,button,select{font-family:Georgia,serif}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.auth-box{background:#fff;border-radius:16px;border:1px solid #e0e8f0;padding:2.5rem 2rem;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(10,39,66,.1)}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo h1{font-size:1.6rem;font-weight:700;color:#0a2742}
+.auth-logo p{color:#b88a4d;font-size:.9rem;font-style:italic}
+.auth-tabs{display:flex;border-bottom:1px solid #e0e8f0;margin-bottom:1.5rem}
+.auth-tab{flex:1;padding:.75rem;background:none;border:none;font-weight:700;font-size:.9rem;cursor:pointer;font-family:sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#aaa;border-bottom:3px solid transparent;transition:all .2s}
+.auth-tab.active{color:#0a2742;border-bottom-color:#0a2742}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;font-weight:700;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:#555}
+.form-group input{width:100%;padding:.65rem .85rem;border:1px solid #d0d8e0;border-radius:8px;font-size:.95rem;outline:none;font-family:sans-serif;transition:border .2s}
+.form-group input:focus{border-color:#0a2742}
+.btn-primary{width:100%;padding:.75rem;background:#0a2742;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;transition:background .2s}
+.btn-primary:hover{background:#b88a4d}
+.auth-err{background:#fee;border:1px solid #fcc;border-radius:8px;padding:.65rem 1rem;font-size:.85rem;color:#a61e00;margin-bottom:1rem;font-family:sans-serif}
+.auth-info{background:#f4f8fb;border:1px solid rgba(168,196,220,.4);border-radius:8px;padding:.65rem 1rem;font-size:.82rem;color:#555;margin-bottom:1rem;font-family:sans-serif;line-height:1.5}
+
+/* HEADER */
+header{background:#0a2742;padding:2rem 1.5rem 1.8rem;border-bottom:8px solid #b88a4d}
+.header-inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+.header-text .trilha{color:#b88a4d;text-transform:uppercase;letter-spacing:.3em;font-size:11px;font-family:sans-serif;font-weight:700;margin-bottom:6px}
+.header-text h1{color:#fff;font-size:clamp(1.5rem,4vw,2.5rem);font-weight:700;margin-bottom:4px}
+.header-text p{color:#a8c4dc;font-style:italic;font-size:.95rem}
+.header-user{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.user-info{text-align:right}
+.user-info .name{color:#fff;font-weight:700;font-size:.9rem;font-family:sans-serif}
+.user-info .role{color:#b88a4d;font-size:.75rem;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.btn-logout{padding:6px 14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;font-size:.8rem;cursor:pointer;font-family:sans-serif;font-weight:700;transition:all .2s}
+.btn-logout:hover{background:rgba(255,255,255,.2)}
+
+/* NAV */
+nav{background:#fff;border-bottom:1px solid #e0e8f0;position:sticky;top:0;z-index:20;box-shadow:0 1px 8px rgba(10,39,66,.06)}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;overflow-x:auto}
+.tab-btn{display:flex;align-items:center;gap:6px;padding:16px 18px;background:none;border:none;border-bottom:3px solid transparent;color:#aaa;font-weight:700;cursor:pointer;font-size:12px;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:all .2s}
+.tab-btn.active{color:#0a2742;border-bottom-color:#0a2742}
+
+/* MAIN */
+main{max-width:900px;margin:0 auto;padding:2rem 1rem}
+.card{background:#fff;border-radius:16px;border:1px solid #e0e8f0;padding:2rem;box-shadow:0 2px 15px -3px rgba(10,39,66,.08);margin-bottom:1.5rem}
+.card-header{border-bottom:1px solid #f0f0f0;padding-bottom:1.2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.card-title{display:flex;align-items:center;gap:10px}
+.card-icon{background:#f4f8fb;border-radius:8px;padding:8px;color:#b88a4d;display:flex}
+h2{font-size:1.4rem;font-weight:700;margin:0}
+.subtext{color:#888;font-family:sans-serif;font-size:13px;font-style:italic;margin-top:4px}
+.badge{font-size:10px;font-family:sans-serif;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;background:#fff;color:#a8c4dc;border:1px solid rgba(168,196,220,.3)}
+.btn-sm{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;font-family:sans-serif;text-transform:uppercase;letter-spacing:.08em;transition:all .2s}
+.btn-dark{background:#0a2742;color:#fff;border:none}
+.btn-dark:hover{background:#b88a4d}
+.btn-light{background:#fff;color:#0a2742;border:1px solid rgba(168,196,220,.5)}
+.btn-light:hover{background:#f4f8fb}
+.success-box{background:#f4f8fb;border:2px solid #b88a4d;border-radius:12px;padding:1.2rem;text-align:center;margin-bottom:1rem}
+
+/* PROGRESS BADGE */
+.progress-saved{position:fixed;bottom:20px;right:20px;background:#0a2742;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-family:sans-serif;font-weight:700;box-shadow:0 4px 16px rgba(10,39,66,.3);z-index:100;opacity:0;transition:opacity .4s;pointer-events:none}
+.progress-saved.show{opacity:1}
+
+/* VOCAB GRID */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.vocab-card{background:#f4f8fb;border-radius:12px;border:1px solid rgba(168,196,220,.3);padding:1rem 1.1rem;display:flex;flex-direction:column;transition:all .2s;cursor:default}
+.vocab-card:hover{background:#fff;box-shadow:0 4px 12px rgba(10,39,66,.09);border-color:#b88a4d}
+.vocab-en{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.vocab-line{height:2px;width:24px;background:rgba(184,138,77,.3);border-radius:2px;margin-bottom:8px;transition:all .5s}
+.vocab-card:hover .vocab-line{width:48px;background:#b88a4d}
+.vocab-pt{font-family:sans-serif;font-size:13px;color:rgba(10,39,66,.7);display:flex;align-items:center;gap:4px;margin-top:auto}
+
+/* SHADOWING */
+.shadow-box{max-width:520px;margin:0 auto;background:#f4f8fb;border-radius:24px;padding:2.5rem 2rem;border:1px solid rgba(168,196,220,.4);text-align:center}
+.shadow-word{font-size:clamp(2rem,8vw,3.5rem);font-weight:700;margin-bottom:.5rem}
+.shadow-pt{color:#a61e00;font-family:sans-serif;font-size:16px}
+.speak-btn{width:90px;height:90px;border-radius:50%;background:#fff;border:2px solid rgba(184,138,77,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;transition:all .3s}
+.speak-btn:hover{border-color:#b88a4d}
+.progress-bar-wrap{height:6px;background:#e8eef4;border-radius:10px;margin-bottom:2.5rem}
+.progress-bar{height:6px;background:#b88a4d;border-radius:10px;transition:width .5s}
+.shadow-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(168,196,220,.2)}
+.studied-count{font-size:.8rem;font-family:sans-serif;color:#b88a4d;font-weight:700;margin-top:.5rem}
+
+/* MEMORY */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:0 auto}
+.mem-card{height:80px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;border:2px solid;transition:all .3s}
+
+/* WORD SEARCH */
+.ws-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.ws-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-radius:6px;cursor:pointer;user-select:none;font-family:sans-serif;transition:all .15s}
+
+/* CROSSWORD */
+.cw-wrap{background:#0a2742;padding:8px;border-radius:10px;display:inline-block}
+.cw-row{display:flex;gap:2px;margin-bottom:2px}
+.cw-cell-wrap{position:relative;width:36px;height:36px}
+.cw-num{position:absolute;top:2px;left:3px;font-size:9px;font-weight:700;color:#0a2742;z-index:2;pointer-events:none;font-family:sans-serif}
+.cw-input{width:36px;height:36px;text-align:center;font-weight:700;font-size:18px;font-family:Georgia,serif;text-transform:uppercase;border:none;outline:none;cursor:pointer;padding:0}
+
+/* HANGMAN */
+.hm-letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:1.5rem}
+.hm-word{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+.hm-char{width:36px;height:48px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;border-bottom:4px solid}
+
+/* QUIZ */
+.quiz-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.quiz-opt{padding:1rem 1.2rem;background:#fff;border:2px solid rgba(168,196,220,.4);border-radius:12px;font-weight:700;cursor:pointer;font-family:sans-serif;font-size:14px;color:#0a2742;text-align:left;transition:all .2s;display:flex;justify-content:space-between;align-items:center}
+.quiz-opt:hover{background:#0a2742;color:#fff;border-color:#0a2742}
+
+/* PAINEL */
+.student-row{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border:1px solid #e0e8f0;border-radius:12px;margin-bottom:.75rem;flex-wrap:wrap;gap:.75rem;background:#fff}
+.student-name{font-weight:700;font-size:.95rem}
+.student-email{font-size:.8rem;font-family:sans-serif;color:#888}
+.progress-dots{display:flex;gap:8px;flex-wrap:wrap}
+.prog-item{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:sans-serif;font-size:11px;color:#888;text-align:center;min-width:60px}
+.prog-num{font-size:1.1rem;font-weight:700;color:#0a2742}
+.prog-bar-mini{width:60px;height:5px;background:#e8eef4;border-radius:10px;overflow:hidden}
+.prog-fill{height:5px;background:#b88a4d;border-radius:10px}
+.empty-state{text-align:center;padding:3rem;color:#aaa;font-family:sans-serif}
+
+footer{max-width:900px;margin:2rem auto 0;padding:2rem 1rem;border-top:1px solid rgba(168,196,220,.2);text-align:center;color:#a8c4dc;font-family:sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>Trilha da Fluência</h1>
+      <p>English Activities Hub</p>
+    </div>
+    <div id="auth-err" class="auth-err" style="display:none"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Cadastrar</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="seu@email.com"/></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••••"/></div>
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="auth-info">Após o cadastro, você terá acesso a todas as atividades e seu progresso será salvo automaticamente.</div>
+      <div class="form-group"><label>Nome</label><input type="text" id="reg-name" placeholder="Seu nome"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="seu@email.com"/></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="reg-pass" placeholder="mínimo 6 caracteres"/></div>
+      <button class="btn-primary" onclick="doRegister()">Criar conta</button>
+    </div>
+  </div>
+</div>
+
+<div id="app-screen" style="display:none">
+  <div class="progress-saved" id="progress-toast">✓ Progresso salvo!</div>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-text">
+        <div class="trilha">Trilha da Fluência</div>
+        <h1>Vocabulary: Adjectives</h1>
+        <p>Lesson 3 - Level A2</p>
+      </div>
+      <div class="header-user">
+        <div class="user-info">
+          <div class="name" id="user-display-name"></div>
+          <div class="role" id="user-role-label"></div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner" id="nav-tabs">
+      <button class="tab-btn active" onclick="showTab('vocabulary',this)">📖 Vocabulary</button>
+      <button class="tab-btn" onclick="showTab('shadowing',this)">🎙 Shadowing</button>
+      <button class="tab-btn" onclick="showTab('memory',this)">🧩 Memory</button>
+      <button class="tab-btn" onclick="showTab('wordsearch',this)">🔍 Word Search</button>
+      <button class="tab-btn" onclick="showTab('crossword',this)">⬜ Crossword</button>
+      <button class="tab-btn" onclick="showTab('hangman',this)">💀 Hangman</button>
+      <button class="tab-btn" onclick="showTab('quiz',this)">✅ Quiz</button>
+      <button class="tab-btn" id="teacher-tab" style="display:none" onclick="showTab('teacher',this)">👩‍🏫 Painel</button>
+    </div>
+  </nav>
+
+  <main>
+    <div id="tab-vocabulary"></div>
+    <div id="tab-shadowing" style="display:none"></div>
+    <div id="tab-memory" style="display:none"></div>
+    <div id="tab-wordsearch" style="display:none"></div>
+    <div id="tab-crossword" style="display:none"></div>
+    <div id="tab-hangman" style="display:none"></div>
+    <div id="tab-quiz" style="display:none"></div>
+    <div id="tab-teacher" style="display:none"></div>
+  </main>
+
+  <footer>Trilha da Fluência</footer>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCddebKy1XpbFjrP7DPMRt0v7l3W_5LYHc",
+  authDomain: "trilha-da-fluencia.firebaseapp.com",
+  projectId: "trilha-da-fluencia",
+  storageBucket: "trilha-da-fluencia.firebasestorage.app",
+  messagingSenderId: "1058686144963",
+  appId: "1:1058686144963:web:247715a6e9801a19d0ed76"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// TEACHER EMAIL — troque pelo seu email
+const TEACHER_EMAIL = "professor@seudominio.com";
+
+// ── VOCAB DATA ──────────────────────────────────────
+const vocab = [
+  { en:'Beautiful', pt:'Bonito(a)' },{ en:'Broken', pt:'Quebrado(a)' },
+  { en:'Clean', pt:'Limpo(a)' },{ en:'Fast', pt:'Rápido(a)' },
+  { en:'Flexible', pt:'Flexível' },{ en:'Helpful', pt:'Prestativo(a)' },
+  { en:'High', pt:'Alto(a)' },{ en:'Heavy', pt:'Pesado(a)' },
+  { en:'Early', pt:'Cedo' },{ en:'Safe', pt:'Seguro(a)' },
+  { en:'Short', pt:'Curto(a)' },{ en:'Late', pt:'Atrasado(a)' },
+  { en:'Big', pt:'Grande' },{ en:'Small', pt:'Pequeno(a)' },
+  { en:'Hot', pt:'Quente' },{ en:'Cold', pt:'Frio(a)' },
+  { en:'Competitive', pt:'Competitivo(a)' },{ en:'Desirable', pt:'Desejável' }
+];
+
+const cwData = [
+  { id:1, word:'FLEXIBLE', pt:'Flexível', row:4, col:1, dir:'across', num:1 },
+  { id:2, word:'CLEAN', pt:'Limpo(a)', row:2, col:3, dir:'down', num:2 },
+  { id:3, word:'SAFE', pt:'Seguro(a)', row:5, col:2, dir:'across', num:3 },
+  { id:4, word:'EARLY', pt:'Cedo', row:5, col:5, dir:'down', num:4 },
+  { id:5, word:'LATE', pt:'Atrasado(a)', row:8, col:5, dir:'across', num:5 }
+];
+
+const quiz = {
+  p1:"The CEO's position is highly ", p2:" because it is a very ", p3:" job.",
+  opts:[
+    { t:"desirable / well-paid", ok:true },
+    { t:"narrow / short", ok:false },
+    { t:"beautiful / clean", ok:false },
+    { t:"dangerous / broken", ok:false }
+  ]
+};
+
+// ── STATE ───────────────────────────────────────────
+let currentUser = null;
+let isTeacher = false;
+let progress = { shadowing:[], memory:0, wordsearch:[], quizScore:null };
+
+// ── PROGRESS ────────────────────────────────────────
+async function loadProgress(uid) {
+  const snap = await getDoc(doc(db, "progress", uid));
+  if (snap.exists()) progress = { ...progress, ...snap.data() };
+}
+
+async function saveProgress(uid, data) {
+  Object.assign(progress, data);
+  await setDoc(doc(db, "progress", uid), progress, { merge: true });
+  showToast();
+}
+
+function showToast() {
+  const t = document.getElementById('progress-toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── AUTH ────────────────────────────────────────────
+window.switchAuthTab = (tab) => {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  document.getElementById('auth-err').style.display='none';
+};
+
+window.doLogin = async () => {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    showErr(e.code === 'auth/invalid-credential' ? 'Email ou senha incorretos.' : 'Erro ao entrar. Verifique os dados.');
+  }
+};
+
+window.doRegister = async () => {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value;
+  const pass = document.getElementById('reg-pass').value;
+  if (!name) { showErr('Por favor, informe seu nome.'); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, "users", cred.user.uid), { name, email, createdAt: new Date().toISOString() });
+  } catch(e) {
+    showErr(e.code === 'auth/email-already-in-use' ? 'Este email já está cadastrado.' :
+            e.code === 'auth/weak-password' ? 'A senha deve ter pelo menos 6 caracteres.' : 'Erro ao cadastrar.');
+  }
+};
+
+window.doLogout = async () => { await signOut(auth); };
+
+function showErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg; el.style.display='block';
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    isTeacher = user.email === TEACHER_EMAIL;
+    await loadProgress(user.uid);
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('app-screen').style.display='block';
+    document.getElementById('user-display-name').textContent = user.displayName || user.email;
+    document.getElementById('user-role-label').textContent = isTeacher ? 'Professora' : 'Aluno(a)';
+    if (isTeacher) document.getElementById('teacher-tab').style.display='flex';
+    renderTab('vocabulary');
+  } else {
+    currentUser = null;
+    document.getElementById('auth-screen').style.display='flex';
+    document.getElementById('app-screen').style.display='none';
+  }
+});
+
+// ── TABS ────────────────────────────────────────────
+let currentTab = 'vocabulary';
+window.showTab = (id, btn) => {
+  document.querySelectorAll('[id^=tab-]').forEach(d => d.style.display='none');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).style.display='block';
+  btn.classList.add('active');
+  currentTab = id;
+  renderTab(id);
+};
+
+function renderTab(id) {
+  const el = document.getElementById('tab-'+id);
+  if (id==='vocabulary') renderVocab(el);
+  else if (id==='shadowing') renderShadowing(el);
+  else if (id==='memory') renderMemory(el);
+  else if (id==='wordsearch') renderWordSearch(el);
+  else if (id==='crossword') renderCrossword(el);
+  else if (id==='hangman') renderHangman(el);
+  else if (id==='quiz') renderQuiz(el);
+  else if (id==='teacher') renderTeacher(el);
+}
+
+// ── VOCABULARY ──────────────────────────────────────
+function renderVocab(el) {
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">📖</span><h2>Vocabulary Cards</h2></div>
+    </div>
+    <div class="vocab-grid">
+      ${vocab.map(w => `
+        <div class="vocab-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-size:10px"></span>
+            <button onclick="speak('${w.en}')" style="background:none;border:none;cursor:pointer;color:#a8c4dc;font-size:16px">🔊</button>
+          </div>
+          <div class="vocab-en">${w.en}</div>
+          <div class="vocab-line"></div>
+          <div class="vocab-pt">› ${w.pt}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── SHADOWING ───────────────────────────────────────
+let shadowIdx = 0;
+function renderShadowing(el) {
+  const w = vocab[shadowIdx];
+  const studied = progress.shadowing || [];
+  const pct = ((shadowIdx+1)/vocab.length*100).toFixed(0);
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">🎙</span><div><h2>Shadowing Practice</h2><div class="subtext">Ouça e repita em voz alta.</div></div></div>
+    </div>
+    <div class="shadow-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.75rem">
+        <span class="badge">Word ${shadowIdx+1} of ${vocab.length}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <button class="speak-btn" onclick="speak('${w.en}')">🔊</button>
+      <div class="shadow-word">${w.en}</div>
+      <div class="shadow-pt">${w.pt}</div>
+      <div class="shadow-nav">
+        <button class="btn-sm btn-light" onclick="shadowNav(-1)" ${shadowIdx===0?'disabled':''}>← Prev</button>
+        <button class="btn-sm btn-dark" onclick="markStudied('${w.en}')" style="background:${studied.includes(w.en)?'#b88a4d':'#0a2742'}">
+          ${studied.includes(w.en)?'✓ Estudado':'Marcar como estudado'}
+        </button>
+        <button class="btn-sm btn-dark" onclick="shadowNav(1)" ${shadowIdx===vocab.length-1?'disabled':''}>Next →</button>
+      </div>
+      <div class="studied-count">${studied.length} de ${vocab.length} palavras estudadas</div>
+    </div>
+  </div>`;
+}
+
+window.shadowNav = (dir) => {
+  shadowIdx = Math.max(0, Math.min(vocab.length-1, shadowIdx+dir));
+  renderTab('shadowing');
+};
+
+window.markStudied = async (word) => {
+  const studied = [...(progress.shadowing || [])];
+  if (!studied.includes(word)) studied.push(word);
+  await saveProgress(currentUser.uid, { shadowing: studied });
+  renderTab('shadowing');
+};
+
+// ── MEMORY ──────────────────────────────────────────
+let memCards=[], memFlipped=[], memSolved=[], memDisabled=false;
+
+function renderMemory(el) {
+  if (!memCards.length) initMemory();
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">🧩</span><div><h2>Memory Game</h2><div class="subtext">Associe a palavra à sua tradução.</div></div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge" style="font-size:13px;padding:6px 12px">Pares: <b style="color:#b88a4d">${memSolved.length}</b>/8</span>
+        <button class="btn-sm btn-light" onclick="resetMemory()">🔄 Reiniciar</button>
+        <button class="btn-sm btn-dark" onclick="newMemory()">🃏 Novas Palavras</button>
+      </div>
+    </div>
+    ${memSolved.length===8?'<div class="success-box"><b>Excelente! Todos os pares encontrados!</b></div>':''}
+    <div class="memory-grid">
+      ${memCards.map((card,i) => {
+        const isFlipped = memFlipped.includes(i)||memSolved.includes(card.type);
+        const isSolved = memSolved.includes(card.type);
+        return `<div class="mem-card" onclick="memClick(${i})" style="
+          background:${isFlipped?(isSolved?'#f4f8fb':'#fff'):'#0a2742'};
+          border-color:${isFlipped?(isSolved?'#b88a4d':'#a8c4dc'):'#0a2742'};
+          opacity:${isSolved?.65:1};
+          transform:${isFlipped?'scale(1.04)':'scale(1)'};
+          cursor:${isSolved?'default':'pointer'}">
+          ${isFlipped?`<span style="font-weight:700;font-size:${card.lang==='en'?'15px':'12px'};color:${card.lang==='en'?'#0a2742':'#a61e00'};font-family:${card.lang==='en'?'Georgia,serif':'sans-serif'};text-align:center">${card.text}</span>`
+          :`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(184,138,77,.6)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function initMemory() {
+  const sh = [...vocab].sort(()=>.5-Math.random()).slice(0,8);
+  memCards = [];
+  sh.forEach((w,i)=>{ memCards.push({id:`en-${i}`,type:i,text:w.en,lang:'en'}); memCards.push({id:`pt-${i}`,type:i,text:w.pt,lang:'pt'}); });
+  memCards.sort(()=>.5-Math.random());
+  memFlipped=[]; memSolved=[]; memDisabled=false;
+}
+
+window.newMemory = () => { initMemory(); renderTab('memory'); };
+window.resetMemory = () => { memFlipped=[]; memSolved=[]; memDisabled=false; memCards=[...memCards].sort(()=>.5-Math.random()); renderTab('memory'); };
+
+window.memClick = async (i) => {
+  if (memDisabled||memFlipped.includes(i)||memSolved.includes(memCards[i].type)) return;
+  memFlipped = [...memFlipped, i];
+  renderTab('memory');
+  if (memFlipped.length===2) {
+    memDisabled=true;
+    const [a,b] = memFlipped;
+    if (memCards[a].type===memCards[b].type) {
+      memSolved=[...memSolved,memCards[a].type];
+      memFlipped=[]; memDisabled=false;
+      if (memSolved.length===8) {
+        await saveProgress(currentUser.uid, { memory: (progress.memory||0)+1 });
+      }
+      renderTab('memory');
+    } else {
+      setTimeout(()=>{ memFlipped=[]; memDisabled=false; renderTab('memory'); }, 900);
+    }
+  }
+};
+
+// ── WORD SEARCH ─────────────────────────────────────
+let wsGrid=[], wsWords=[], wsSel=[], wsFound=[];
+
+function renderWordSearch(el) {
+  if (!wsGrid.length) initWS();
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">🔍</span><div><h2>Word Search</h2><div class="subtext">Clique nas letras para selecionar as palavras.</div></div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge" style="font-size:13px;padding:6px 12px">Palavras: <b style="color:#b88a4d">${wsWords.filter(w=>w.found).length}</b>/${wsWords.length}</span>
+        <button class="btn-sm btn-dark" onclick="newWS()">🔄 Novo Jogo</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:2rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div style="background:#f4f8fb;border-radius:16px;padding:16px;border:1px solid rgba(168,196,220,.3)">
+          ${wsSel.length?`<div style="text-align:right;margin-bottom:8px"><button onclick="clearWSSel()" style="background:none;border:none;color:#a61e00;font-weight:700;font-size:12px;cursor:pointer;font-family:sans-serif">Limpar (${wsSel.length})</button></div>`:''}
+          <div class="ws-grid">
+            ${wsGrid.map((row,r)=>row.map((letter,c)=>{
+              const isSel=wsSel.some(s=>s.r===r&&s.c===c);
+              const isFound=wsFound.some(f=>f.r===r&&f.c===c);
+              return `<div class="ws-cell" onclick="wsClick(${r},${c})" style="
+                background:${isFound?'#b88a4d':isSel?'#a8c4dc':'#fff'};
+                color:${isFound||isSel?'#fff':'#0a2742'};
+                border:${isSel?'2px solid #0a2742':'1px solid rgba(168,196,220,.2)'};
+                transform:${isSel?'scale(1.1)':'scale(1)'}">
+                ${letter}</div>`;
+            }).join('')).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="width:200px">
+        <div style="font-weight:700;text-transform:uppercase;font-size:12px;font-family:sans-serif;letter-spacing:.1em;border-bottom:1px solid #f0f0f0;padding-bottom:8px;margin-bottom:12px">Palavras</div>
+        ${wsWords.map(w=>`
+          <div style="padding:10px 12px;border-radius:8px;margin-bottom:6px;border:1px solid ${w.found?'rgba(184,138,77,.3)':'rgba(168,196,220,.3)'};background:${w.found?'#f4f8fb':'#fff'};opacity:${w.found?.7:1}">
+            <div style="font-weight:700;text-decoration:${w.found?'line-through':'none'};color:${w.found?'#b88a4d':'#0a2742'};font-size:15px">${w.original}</div>
+            <div style="font-family:sans-serif;font-size:12px;color:#888">› ${w.pt}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function initWS() {
+  const size=10; let g=Array(size).fill(null).map(()=>Array(size).fill(''));
+  const dirs=[[0,1],[1,0],[1,1]];
+  const valid=[...vocab].map(w=>({...w,clean:w.en.toUpperCase().replace(/[^A-Z]/g,'')})).filter(w=>w.clean.length<=size).sort(()=>.5-Math.random()).slice(0,6);
+  const placed=[];
+  valid.forEach(w=>{
+    let att=0,ok=false;
+    while(!ok&&att<150){
+      const d=dirs[Math.floor(Math.random()*3)];
+      const r=Math.floor(Math.random()*size),c=Math.floor(Math.random()*size);
+      const er=r+d[0]*(w.clean.length-1),ec=c+d[1]*(w.clean.length-1);
+      if(er>=0&&er<size&&ec>=0&&ec<size){
+        let can=true;
+        for(let i=0;i<w.clean.length;i++) if(g[r+d[0]*i][c+d[1]*i]!==''&&g[r+d[0]*i][c+d[1]*i]!==w.clean[i]){can=false;break;}
+        if(can){
+          const coords=[];
+          for(let i=0;i<w.clean.length;i++){g[r+d[0]*i][c+d[1]*i]=w.clean[i];coords.push({r:r+d[0]*i,c:c+d[1]*i});}
+          placed.push({word:w.clean,original:w.en,pt:w.pt,coords,found:false});ok=true;
+        }
+      }
+      att++;
+    }
+  });
+  const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(!g[r][c]) g[r][c]=L[Math.floor(Math.random()*26)];
+  wsGrid=g; wsWords=placed; wsSel=[]; wsFound=[];
+}
+
+window.newWS = () => { initWS(); renderTab('wordsearch'); };
+window.clearWSSel = () => { wsSel=[]; renderTab('wordsearch'); };
+
+window.wsClick = async (r,c) => {
+  const has=wsSel.some(s=>s.r===r&&s.c===c);
+  wsSel=has?wsSel.filter(s=>!(s.r===r&&s.c===c)):[...wsSel,{r,c}];
+  const mi=wsWords.findIndex(w=>!w.found&&w.coords.length===wsSel.length&&w.coords.every(co=>wsSel.some(s=>s.r===co.r&&s.c===co.c)));
+  if(mi!==-1){
+    wsWords[mi].found=true; wsFound=[...wsFound,...wsWords[mi].coords]; wsSel=[];
+    const foundWords=[...((progress.wordsearch)||[]),wsWords[mi].original];
+    await saveProgress(currentUser.uid,{wordsearch:[...new Set(foundWords)]});
+  }
+  renderTab('wordsearch');
+};
+
+// ── CROSSWORD ───────────────────────────────────────
+let cwGrid=[], cwDir='across', cwSel=null, cwDone=false;
+
+function renderCrossword(el) {
+  if(!cwGrid.length) buildCW();
+  const activeId = getActiveClue();
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">⬜</span><div><h2>Crossword</h2><div class="subtext">Escreva a tradução em inglês. Use as setas para navegar.</div></div></div>
+      <button class="btn-sm btn-light" onclick="buildCW();renderTab('crossword')">🔄 Reiniciar</button>
+    </div>
+    ${cwDone?'<div class="success-box"><b>Parabéns! Cruzadinha completa! 🎉</b></div>':''}
+    <div style="display:flex;gap:2rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div class="cw-wrap">
+          ${cwGrid.map((row,r)=>`<div class="cw-row">${row.map((cell,c)=>{
+            if(!cell.active) return `<div style="width:36px;height:36px;background:transparent"></div>`;
+            const isSel=cwSel?.r===r&&cwSel?.c===c;
+            const inW=isInCWWord(r,c,activeId);
+            let bg=isSel?'#b88a4d':inW?'rgba(168,196,220,.3)':'#fff';
+            let color=isSel?'#fff':cwDone&&cell.letter===cell.correct?'#a61e00':'#0a2742';
+            return `<div class="cw-cell-wrap">${cell.num?`<span class="cw-num">${cell.num}</span>`:''}
+              <input class="cw-input" id="cw-${r}-${c}" maxlength="1" value="${cell.letter}"
+                style="background:${bg};color:${color}"
+                onclick="cwClick(${r},${c})"
+                oninput="cwChange(${r},${c},this.value)"
+                onkeydown="cwKey(event,${r},${c})"/></div>`;
+          }).join('')}</div>`).join('')}
+        </div>
+      </div>
+      <div style="width:240px">
+        ${['across','down'].map(dir=>`
+          <div style="background:#f4f8fb;border-radius:12px;padding:1rem;border:1px solid rgba(168,196,220,.3);margin-bottom:12px">
+            <div style="font-weight:700;text-transform:uppercase;font-size:12px;font-family:sans-serif;letter-spacing:.1em;border-bottom:1px solid #e8eef4;padding-bottom:8px;margin-bottom:10px">
+              ${dir==='across'?'→ Horizontal':'↓ Vertical'}
+            </div>
+            ${cwData.filter(w=>w.dir===dir).map(w=>`
+              <div style="font-size:13px;font-family:sans-serif;padding:6px 8px;border-radius:6px;margin-bottom:4px;
+                background:${activeId===w.id&&cwDir===dir?'rgba(168,196,220,.3)':'transparent'};
+                font-weight:${activeId===w.id&&cwDir===dir?700:400};
+                color:${activeId===w.id&&cwDir===dir?'#0a2742':'#666'};display:flex;gap:8px">
+                <span style="font-weight:700;min-width:16px">${w.num}.</span><span>${w.pt}</span>
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildCW() {
+  let maxR=0,maxC=0;
+  cwData.forEach(w=>{ if(w.dir==='across'){maxR=Math.max(maxR,w.row);maxC=Math.max(maxC,w.col+w.word.length);}else{maxR=Math.max(maxR,w.row+w.word.length);maxC=Math.max(maxC,w.col);} });
+  cwGrid=Array(maxR+2).fill(null).map(()=>Array(maxC+2).fill(null).map(()=>({active:false,letter:'',correct:'',num:null})));
+  cwData.forEach(w=>{ for(let i=0;i<w.word.length;i++){const r=w.dir==='across'?w.row:w.row+i,c=w.dir==='across'?w.col+i:w.col;cwGrid[r][c]={active:true,letter:'',correct:w.word[i],num:i===0?w.num:cwGrid[r][c].num};} });
+  cwDone=false; cwSel=null; cwDir='across';
+}
+
+function getActiveClue() {
+  if(!cwSel) return null;
+  const {r,c}=cwSel;
+  const m=cwData.find(w=>w.dir===cwDir&&(w.dir==='across'?w.row===r&&c>=w.col&&c<w.col+w.word.length:w.col===c&&r>=w.row&&r<w.row+w.word.length));
+  if(m) return m.id;
+  const fb=cwData.find(w=>(w.dir==='across'?w.row===r&&c>=w.col&&c<w.col+w.word.length:w.col===c&&r>=w.row&&r<w.row+w.word.length));
+  return fb?.id;
+}
+
+function isInCWWord(r,c,aid) {
+  if(!aid) return false;
+  const w=cwData.find(x=>x.id===aid); if(!w) return false;
+  return w.dir==='across'?w.row===r&&c>=w.col&&c<w.col+w.word.length:w.col===c&&r>=w.row&&r<w.row+w.word.length;
+}
+
+window.cwClick=(r,c)=>{if(cwSel?.r===r&&cwSel?.c===c)cwDir=cwDir==='across'?'down':'across';else cwSel={r,c};renderTab('crossword');};
+window.cwChange=(r,c,val)=>{
+  const lt=val.toUpperCase().slice(-1);
+  cwGrid[r][c]={...cwGrid[r][c],letter:lt};
+  let win=true,empty=false;
+  cwGrid.forEach(row=>row.forEach(cell=>{if(cell.active){if(!cell.letter)empty=true;if(cell.letter!==cell.correct)win=false;}}));
+  if(win&&!empty)cwDone=true;
+  if(lt)moveCWFocus(r,c,1);
+  renderTab('crossword');
+};
+window.cwKey=(e,r,c)=>{
+  if(e.key==='Backspace'&&!cwGrid[r][c].letter)moveCWFocus(r,c,-1);
+  if(e.key==='ArrowRight'){cwDir='across';moveCWFocus(r,c,1);}
+  if(e.key==='ArrowLeft'){cwDir='across';moveCWFocus(r,c,-1);}
+  if(e.key==='ArrowDown'){cwDir='down';moveCWFocus(r,c,1);}
+  if(e.key==='ArrowUp'){cwDir='down';moveCWFocus(r,c,-1);}
+};
+function moveCWFocus(r,c,step){
+  const nr=cwDir==='down'?r+step:r,nc=cwDir==='across'?c+step:c;
+  if(cwGrid[nr]?.[nc]?.active){document.getElementById(`cw-${nr}-${nc}`)?.focus();cwSel={r:nr,c:nc};}
+}
+
+// ── HANGMAN ─────────────────────────────────────────
+let hmWord=null,hmGuessed=[],hmMistakes=0,hmStatus='playing';
+
+function renderHangman(el) {
+  if(!hmWord) initHM();
+  el.innerHTML = `<div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="card-icon">💀</span><div><h2>Hangman</h2><div class="subtext">Descubra a palavra antes de cometer 6 erros.</div></div></div>
+      <button class="btn-sm btn-dark" onclick="initHM();renderTab('hangman')">🔄 Nova Palavra</button>
+    </div>
+    <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;justify-content:center">
+      <div style="background:#f4f8fb;border-radius:16px;padding:2rem;border:1px solid rgba(168,196,220,.3);display:flex;justify-content:center">
+        <svg width="180" height="230" stroke-width="5" stroke-linecap="round" fill="none" stroke="#0a2742">
+          <line x1="20" y1="220" x2="160" y2="220"/>
+          <line x1="50" y1="220" x2="50" y2="20"/>
+          <line x1="50" y1="20" x2="130" y2="20"/>
+          <line x1="130" y1="20" x2="130" y2="48"/>
+          <g stroke="#a61e00">
+            ${hmMistakes>0?'<circle cx="130" cy="70" r="22"/>':''}
+            ${hmMistakes>1?'<line x1="130" y1="92" x2="130" y2="155"/>':''}
+            ${hmMistakes>2?'<line x1="130" y1="115" x2="105" y2="140"/>':''}
+            ${hmMistakes>3?'<line x1="130" y1="115" x2="155" y2="140"/>':''}
+            ${hmMistakes>4?'<line x1="130" y1="155" x2="105" y2="200"/>':''}
+            ${hmMistakes>5?'<line x1="130" y1="155" x2="155" y2="200"/>':''}
+          </g>
+        </svg>
+      </div>
+      <div style="flex:1;min-width:260px">
+        <div class="hm-word">
+          ${hmWord.clean.split('').map(ch=>{
+            const rev=hmGuessed.includes(ch)||hmStatus==='lost';
+            return `<div class="hm-char" style="border-color:${rev?'#0a2742':'#a8c4dc'};color:${rev?(hmStatus==='lost'&&!hmGuessed.includes(ch)?'#a61e00':'#0a2742'):'transparent'}">${rev?ch:'_'}</div>`;
+          }).join('')}
+        </div>
+        ${hmStatus!=='playing'?`<div class="success-box" style="border-color:${hmStatus==='won'?'#b88a4d':'#a61e00'};margin-bottom:1.5rem">
+          <b>${hmStatus==='won'?'Brilhante! Você acertou! 🎉':'Fim de Jogo!'}</b>
+          ${hmStatus==='lost'?`<div style="font-size:1.5rem;color:#a61e00;margin-top:4px">${hmWord.en}</div>`:''}
+        </div>`:''}
+        <div class="hm-letters">
+          ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>{
+            const done=hmGuessed.includes(l);
+            const ok=done&&hmWord.clean.includes(l);
+            const bad=done&&!hmWord.clean.includes(l);
+            return `<button onclick="hmGuess('${l}')" ${done||hmStatus!=='playing'?'disabled':''}
+              style="width:36px;height:44px;border-radius:8px;font-weight:700;font-size:15px;font-family:sans-serif;
+              background:${ok?'#b88a4d':bad?'#f0f0f0':'#fff'};
+              color:${ok?'#fff':bad?'#aaa':'#0a2742'};
+              border:1px solid ${ok?'#b88a4d':bad?'#e0e0e0':'rgba(168,196,220,.5)'};
+              opacity:${bad?.5:1};cursor:${done||hmStatus!=='playing'?'default':'pointer'}">${l}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function initHM() {
+  const w=vocab[Math.floor(Math.random()*vocab.length)];
+  hmWord={...w,clean:w.en.toUpperCase().replace(/[^A-Z]/g,'')};
+  hmGuessed=[]; hmMistakes=0; hmStatus='playing';
+}
+
+window.hmGuess=async(l)=>{
+  if(hmStatus!=='playing'||hmGuessed.includes(l)) return;
+  hmGuessed=[...hmGuessed,l];
+  if(!hmWord.clean.includes(l)){hmMistakes++;if(hmMistakes>=6)hmStatus='lost';}
+  else if(hmWord.clean.split('').every(ch=>hmGuessed.includes(ch))){hmStatus='won';}
+  renderTab('hangman');
+};
+
+// ── QUIZ ─────────────────────────────────────────────
+let quizStatus=null;
+function renderQuiz(el) {
+  el.innerHTML = `<div class="card">
+    <div class="card-header" style="border-bottom:none;text-align:center;display:block;padding-bottom:0">
+      <span style="font-size:2rem">✅</span>
+      <h2 style="margin-top:.5rem">Knowledge Check</h2>
+      <div class="subtext" style="text-align:center;margin-top:4px">Preencha as lacunas com a opção correta.</div>
+    </div>
+    <div style="max-width:700px;margin:0 auto">
+      <div style="background:#f4f8fb;border-radius:16px;padding:2.5rem 2rem;border:1px solid rgba(168,196,220,.2);margin-top:1.5rem">
+        ${quizStatus==='correct'?'<div style="background:rgba(184,138,77,.15);border:1px solid #b88a4d;border-radius:10px;padding:12px 20px;text-align:center;font-weight:700;margin-bottom:1.2rem;font-family:sans-serif">Resposta Correta! Muito bem! ✓</div>':''}
+        ${quizStatus==='wrong'?'<div style="background:rgba(166,30,0,.08);border:1px solid #a61e00;border-radius:10px;padding:12px 20px;text-align:center;font-weight:700;color:#a61e00;margin-bottom:1.2rem;font-family:sans-serif">Resposta Incorreta. Tente novamente!</div>':''}
+        <div style="font-size:clamp(1.1rem,3vw,1.4rem);font-style:italic;text-align:center;margin-bottom:2rem;line-height:1.8">
+          ${quiz.p1}<span style="display:inline-block;width:100px;border-bottom:3px solid #b88a4d;margin:0 6px;vertical-align:bottom"></span>${quiz.p2}<span style="display:inline-block;width:100px;border-bottom:3px solid #b88a4d;margin:0 6px;vertical-align:bottom"></span>${quiz.p3}
+        </div>
+        <div class="quiz-options">
+          ${quiz.opts.map(op=>`<button class="quiz-opt" onclick="answerQuiz(${op.ok})">${op.t} →</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+window.answerQuiz=async(ok)=>{
+  quizStatus=ok?'correct':'wrong';
+  if(ok){
+    const score=(progress.quizScore||0)+1;
+    await saveProgress(currentUser.uid,{quizScore:score});
+    setTimeout(()=>{quizStatus=null;renderTab('quiz');},2000);
+  }
+  renderTab('quiz');
+};
+
+// ── TEACHER PANEL ───────────────────────────────────
+async function renderTeacher(el) {
+  el.innerHTML=`<div class="card"><div class="card-header"><div class="card-title"><span class="card-icon">👩‍🏫</span><h2>Painel da Professora</h2></div></div><div class="empty-state">Carregando alunos...</div></div>`;
+  try {
+    const [usersSnap, progressSnap] = await Promise.all([getDocs(collection(db,"users")), getDocs(collection(db,"progress"))]);
+    const users={}, progressMap={};
+    usersSnap.forEach(d=>users[d.id]=d.data());
+    progressSnap.forEach(d=>progressMap[d.id]=d.data());
+
+    const rows = Object.entries(users).map(([uid, u]) => {
+      const p = progressMap[uid]||{};
+      const studied = (p.shadowing||[]).length;
+      const memGames = p.memory||0;
+      const wsFound = (p.wordsearch||[]).length;
+      const quizScore = p.quizScore||0;
+      return `<div class="student-row">
+        <div>
+          <div class="student-name">${u.name||'—'}</div>
+          <div class="student-email">${u.email}</div>
+        </div>
+        <div class="progress-dots">
+          <div class="prog-item">
+            <div class="prog-num">${studied}/${vocab.length}</div>
+            <div class="prog-bar-mini"><div class="prog-fill" style="width:${Math.round(studied/vocab.length*100)}%"></div></div>
+            <span>Shadowing</span>
+          </div>
+          <div class="prog-item">
+            <div class="prog-num">${memGames}</div>
+            <div style="height:5px"></div>
+            <span>Memory (jogos)</span>
+          </div>
+          <div class="prog-item">
+            <div class="prog-num">${wsFound}</div>
+            <div class="prog-bar-mini"><div class="prog-fill" style="width:${Math.min(100,Math.round(wsFound/vocab.length*100))}%"></div></div>
+            <span>Word Search</span>
+          </div>
+          <div class="prog-item">
+            <div class="prog-num">${quizScore}</div>
+            <div style="height:5px"></div>
+            <span>Quiz acertos</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    el.innerHTML=`<div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-icon">👩‍🏫</span><div><h2>Painel da Professora</h2><div class="subtext">${Object.keys(users).length} aluno(s) cadastrado(s)</div></div></div>
+      </div>
+      ${rows||'<div class="empty-state">Nenhum aluno cadastrado ainda.</div>'}
+    </div>`;
+  } catch(e) {
+    el.innerHTML=`<div class="card"><div class="empty-state">Erro ao carregar dados. Verifique as regras do Firestore.</div></div>`;
+  }
+}
+
+// ── UTILS ────────────────────────────────────────────
+window.speak=(word)=>{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(word);u.lang='en-US';speechSynthesis.speak(u);}};
+</script>
+</body>
+</html>
